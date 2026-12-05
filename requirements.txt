@@ -1,0 +1,14 @@
+# Core
+python-dotenv>=1.0
+requests>=2.32
+pandas>=2.2
+numpy>=2.0
+
+# Microsoft Foundry agent (2.x: PromptAgentDefinition + MCPTool + Responses API)
+azure-identity>=1.17
+azure-ai-projects>=2.11,<3
+azure-monitor-opentelemetry>=1.6
+azure-ai-evaluation>=1.10
+
+# Tests
+pytest>=8.3
