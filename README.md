@@ -24,6 +24,14 @@ az login                    # Foundry auth uses DefaultAzureCredential
    ```
 4. Check the trace under Foundry portal → your project → **Tracing**.
 
+## Ask the agent (Phase 3)
+```bash
+python -m src.agent "Which SKUs stocked out in the Midwest DC and why?"
+python -m src.agent -v "..."     # also show the MCP tool call and rows
+python -m src.agent              # interactive chat with follow-ups
+python -m src.agent --deploy     # publish a new version after editing INSTRUCTIONS
+```
+
 ## Tests
 ```bash
 pytest            # offline data-quality tests
