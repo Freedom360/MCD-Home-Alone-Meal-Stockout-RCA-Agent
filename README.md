@@ -47,3 +47,5 @@ Golden checks (in [evals/golden.py](evals/golden.py)) are deterministic and are 
 - the response fits its status (no stockouts, unknown region, or a declined write request).
 
 The LLM-judge scores are a supporting signal.
+
+**Current baseline:** 7/7 golden checks, Groundedness 4.86/5, Relevance 4.43/5. See [evals/BASELINE.md](evals/BASELINE.md).
