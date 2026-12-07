@@ -25,7 +25,7 @@ import requests
 from src.config import ConfigError, DatabricksSettings, load_databricks_settings
 
 PROTOCOL_VERSION = "2025-06-18"
-TIMEOUT_S = 120  # serverless warehouse cold start can be slow
+TIMEOUT_S = 240  # Free Edition serverless warehouse cold start can take 1-2 min
 
 
 class McpError(RuntimeError):

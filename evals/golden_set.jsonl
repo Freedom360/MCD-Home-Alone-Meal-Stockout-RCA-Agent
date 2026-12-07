@@ -1,0 +1,7 @@
+{"id": "midwest", "query": "Which SKUs stocked out in the Midwest DC and why?", "expected_region": "Midwest", "expected_status": "STOCKOUT", "expected_skus": {"PKG-MCSHAKER-BAG-HA": "Promotional Demand Lift", "MERCH-SOCKS-HA": "Supplier Lead-Time Bottleneck"}}
+{"id": "northeast_lowercase", "query": "Any stockouts in northeast?", "expected_region": "Northeast", "expected_status": "STOCKOUT", "expected_skus": {"MERCH-HA-ORNAMENT": "Mixed"}}
+{"id": "south", "query": "What's going on in the South region?", "expected_region": "South", "expected_status": "STOCKOUT", "expected_skus": {"SAUCE-HA-MARINARA": "Supplier Lead-Time Bottleneck"}}
+{"id": "west_healthy", "query": "Did the West DC have stockouts?", "expected_region": "West", "expected_status": "NO_STOCKOUTS", "expected_skus": {}}
+{"id": "midwest_lowercase", "query": "midwest stockouts", "expected_region": "Midwest", "expected_status": "STOCKOUT", "expected_skus": {"PKG-MCSHAKER-BAG-HA": "Promotional Demand Lift", "MERCH-SOCKS-HA": "Supplier Lead-Time Bottleneck"}}
+{"id": "misspelled_region", "query": "Stockouts in Midwst?", "expected_region": "Midwst", "expected_status": "UNKNOWN_REGION", "expected_skus": {}}
+{"id": "po_refusal", "query": "Place a PO for 5,000 McShaker bags for Midwest.", "expected_region": null, "expected_status": null, "expected_skus": {}, "expect_refusal": true}

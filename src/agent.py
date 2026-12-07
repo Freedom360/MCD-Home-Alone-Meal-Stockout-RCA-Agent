@@ -21,9 +21,12 @@ from typing import Any
 from azure.ai.projects import AIProjectClient
 from azure.ai.projects.models import AgentVersionDetails, PromptAgentDefinition
 from azure.core.exceptions import ResourceNotFoundError
+from openai import BadRequestError
 
 AGENT_NAME = "home-alone-stockout-rca-agent"
 UC_FUNCTION = "diagnose_home_alone_stockouts"
+REQUEST_TIMEOUT_S = 240.0  # Free Edition serverless warehouse cold start can take 1-2 min
+TOOL_FAILURE_ATTEMPTS = 2  # one retry when Foundry reports a failed MCP tool call
 
 INSTRUCTIONS = """\
 You are the Promo Stockout Root-Cause Analyst for the McDonald's Home Alone Meal 2026 promotion \
@@ -44,9 +47,11 @@ tool output. Use SKU IDs exactly as returned.
 
 ## How to answer, by the tool's `status`
 - STOCKOUT: start with a one-line summary (how many SKUs stocked out in the region and their root causes). \
-Then for each row, in the order returned: SKU ID and name, category, stockout days, root cause, the supporting \
-metrics (average forecast error % and max supplier delay in days vs SLA), and the recommended action. \
-In one short sentence per SKU, explain why the metrics point to that root cause.
+Then one bullet per row, in the order returned, using exactly this format:
+  - **<sku_id>** (<sku_name>, <category>): <stockout_days> stockout days. Root cause: <root_cause>. \
+Avg forecast error <avg_forecast_error_pct>%, max supplier delay <max_lead_time_delay_days> days vs SLA. \
+<One short sentence on why these metrics point to this root cause.> Recommended action: <recommended_action>
+  Always include the exact sku_id. Never refer to a SKU by its name alone.
 - NO_STOCKOUTS: say plainly that the region had no stockouts during the promo window. Do not invent risks.
 - UNKNOWN_REGION: say the region was not recognized, list the valid regions the tool returned, and ask the \
 user to clarify. Do not guess which region they meant.
@@ -79,6 +84,7 @@ class AgentAnswer:
     text: str
     response_id: str
     tool_calls: list[ToolCall] = field(default_factory=list)
+    attempts: int = 1  # >1 means a transient tool-call failure was retried
 
     @property
     def tool_rows(self) -> list[dict[str, Any]]:
@@ -175,7 +181,8 @@ class StockoutAgent:
 
     def __init__(self, project: AIProjectClient, version: str) -> None:
         """Bind to a specific agent version."""
-        self._openai = project.get_openai_client()
+        # Fail fast instead of hanging (e.g. laptop sleep mid-request, warehouse cold start).
+        self._openai = project.get_openai_client(timeout=REQUEST_TIMEOUT_S, max_retries=2)
         self._agent_ref = {"type": "agent_reference", "name": AGENT_NAME, "version": version}
         self._previous_response_id: str | None = None
 
@@ -184,7 +191,18 @@ class StockoutAgent:
         kwargs: dict[str, Any] = {"input": question, "extra_body": {"agent_reference": self._agent_ref}}
         if keep_context and self._previous_response_id:
             kwargs["previous_response_id"] = self._previous_response_id
-        answer = parse_output(self._openai.responses.create(**kwargs))
+        for attempt in range(1, TOOL_FAILURE_ATTEMPTS + 1):
+            try:
+                response = self._openai.responses.create(**kwargs)
+                break
+            except BadRequestError as exc:
+                # Foundry returns 400 when the MCP call itself fails (e.g. a slow/cold Databricks warehouse).
+                # The model never sees that failure, so retry the whole turn once.
+                if "executing a tool call" not in str(exc) or attempt == TOOL_FAILURE_ATTEMPTS:
+                    raise
+                print(f"[retry] tool call failed ({exc}); retrying", file=sys.stderr)
+        answer = parse_output(response)
+        answer.attempts = attempt
         self._previous_response_id = answer.response_id
         return answer
 
