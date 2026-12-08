@@ -64,6 +64,8 @@ A governed, cross-cloud **root-cause agent**. A Microsoft Foundry agent calls a 
 
 ### 4.1 Architecture
 
+Rendered diagrams of the built system: [ARCHITECTURE.md](ARCHITECTURE.md).
+
 ```
  Analyst ──► Foundry Agent (Azure)  ──MCP JSON-RPC over HTTPS──►  Databricks Managed MCP (AWS, Free Edition)
              gpt-4o-mini*                Bearer PAT (header)         /api/2.0/mcp/functions/workspace/default

@@ -1,6 +1,6 @@
 # Home Alone Meal Stockout Root-Cause Agent
 
-A Microsoft Foundry agent (Azure) that diagnoses regional stockouts by calling a governed Unity Catalog SQL function through Databricks managed MCP. All data is synthetic. See [docs/PRD.md](docs/PRD.md) and [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md).
+A Microsoft Foundry agent (Azure) that diagnoses regional stockouts by calling a governed Unity Catalog SQL function through Databricks managed MCP. All data is synthetic. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for diagrams, plus [docs/PRD.md](docs/PRD.md) and [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md).
 
 ## Setup
 ```bash
